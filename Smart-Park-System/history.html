@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Parking History - Smart Parking Management System</title>
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Header Navigation -->
+    <header class="header">
+        <div class="header-container">
+            <div class="logo">
+                <span class="logo-icon">🅿️</span>
+                <span>Smart Parking</span>
+            </div>
+            <nav class="nav-links">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="user.html" class="nav-link">User Portal</a>
+                <a href="admin.html" class="nav-link">Admin Portal</a>
+                <a href="history.html" class="nav-link active">History</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-container">
+        <!-- Page Header -->
+        <div class="dashboard-header">
+            <div>
+                <h1 class="dashboard-title">📋 Parking History</h1>
+                <p>View complete records of all vehicles that have used the parking facility.</p>
+            </div>
+        </div>
+
+        <!-- Statistics Summary -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon total">📊</div>
+                <div class="stat-info">
+                    <h3>Total Records</h3>
+                    <span class="stat-value" id="totalRecords">0</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon available">🚗</div>
+                <div class="stat-info">
+                    <h3>Currently Parked</h3>
+                    <span class="stat-value" id="currentlyParked">0</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon occupied">✅</div>
+                <div class="stat-info">
+                    <h3>Completed</h3>
+                    <span class="stat-value" id="completedRecords">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search and Filter Section -->
+        <section class="form-section" style="margin-bottom: 2rem;">
+            <h2>🔍 Search & Filter</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; align-items: flex-end;">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="searchInput">Search</label>
+                    <input type="text" id="searchInput" placeholder="Vehicle number or owner name" oninput="filterHistory()">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="statusFilter">Status</label>
+                    <select id="statusFilter" onchange="filterHistory()">
+                        <option value="all">All Records</option>
+                        <option value="completed">Completed</option>
+                        <option value="parked">Currently Parked</option>
+                    </select>
+                </div>
+                <button class="btn btn-outline" onclick="clearFilters()">
+                    🔄 Clear Filters
+                </button>
+            </div>
+        </section>
+
+        <!-- History Table -->
+        <section class="parking-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h2>📋 Parking Records</h2>
+                <span id="recordCount" style="color: var(--text-secondary);">Showing 0 records</span>
+            </div>
+            
+            <div class="table-container">
+                <table class="data-table" id="historyTable">
+                    <thead>
+                        <tr>
+                            <th>Vehicle Number</th>
+                            <th>Owner Name</th>
+                            <th>Slot</th>
+                            <th>Entry Time</th>
+                            <th>Exit Time</th>
+                            <th>Duration</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody">
+                        <!-- Data will be rendered by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Empty State -->
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <div class="empty-icon">📋</div>
+                <h3>No Records Found</h3>
+                <p>There are no parking records matching your criteria.</p>
+            </div>
+        </section>
+
+        <!-- Print Section -->
+        <section style="margin-top: 2rem; text-align: center;">
+            <button class="btn btn-primary" onclick="window.print()">
+                🖨️ Print History Report
+            </button>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>Smart Parking Management System &copy; 2024. All Rights Reserved.</p>
+        <p>Designed for academic and demonstration purposes.</p>
+    </footer>
+
+    <!-- JavaScript Files -->
+    <script src="js/storage.js"></script>
+    <script>
+        /**
+         * Smart Parking Management System
+         * History Page Script
+         * 
+         * This script handles:
+         * - Loading and displaying parking history
+         * - Search and filter functionality
+         * - Statistics calculation
+         */
+
+        // ==================== INITIALIZATION ====================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadHistoryData();
+            updateHistoryStats();
+        });
+
+        // ==================== DATA LOADING ====================
+
+        /**
+         * Load and display all history data
+         */
+        function loadHistoryData() {
+            const historyRecords = getAllRecords();
+            renderHistoryTable(historyRecords);
+        }
+
+        /**
+         * Get all records (history + currently parked)
+         * @returns {Array} Combined array of all records
+         */
+        function getAllRecords() {
+            const history = StorageManager.getHistory();
+            const currentVehicles = StorageManager.getVehicles();
+            
+            // Convert current vehicles to same format as history
+            const currentRecords = currentVehicles.map(vehicle => ({
+                ...vehicle,
+                exitTime: null,
+                duration: 'In Progress',
+                status: 'parked'
+            }));
+            
+            // Combine and sort by entry time (newest first)
+            const allRecords = [...currentRecords, ...history];
+            allRecords.sort((a, b) => new Date(b.entryTime) - new Date(a.entryTime));
+            
+            return allRecords;
+        }
+
+        // ==================== TABLE RENDERING ====================
+
+        /**
+         * Render the history table with provided records
+         * @param {Array} records - Array of records to display
+         */
+        function renderHistoryTable(records) {
+            const tbody = document.getElementById('historyTableBody');
+            const emptyState = document.getElementById('emptyState');
+            const table = document.getElementById('historyTable');
+            const countSpan = document.getElementById('recordCount');
+            
+            if (records.length === 0) {
+                table.style.display = 'none';
+                emptyState.style.display = 'block';
+                countSpan.textContent = 'Showing 0 records';
+                return;
+            }
+            
+            table.style.display = 'table';
+            emptyState.style.display = 'none';
+            countSpan.textContent = `Showing ${records.length} record${records.length !== 1 ? 's' : ''}`;
+            
+            tbody.innerHTML = '';
+            
+            records.forEach(record => {
+                const row = document.createElement('tr');
+                
+                const entryTime = StorageManager.formatDate(record.entryTime);
+                const exitTime = record.exitTime ? StorageManager.formatDate(record.exitTime) : '-';
+                const duration = record.status === 'parked' 
+                    ? StorageManager.calculateDuration(new Date(record.entryTime), new Date())
+                    : record.duration;
+                
+                const statusClass = record.status === 'parked' ? 'parked' : 'completed';
+                const statusText = record.status === 'parked' ? 'Parked' : 'Completed';
+                
+                row.innerHTML = `
+                    <td><strong>${record.vehicleNumber}</strong></td>
+                    <td>${record.ownerName}</td>
+                    <td>${record.slotName}</td>
+                    <td>${entryTime}</td>
+                    <td>${exitTime}</td>
+                    <td>${duration}</td>
+                    <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        // ==================== STATISTICS ====================
+
+        /**
+         * Update the statistics cards
+         */
+        function updateHistoryStats() {
+            const history = StorageManager.getHistory();
+            const vehicles = StorageManager.getVehicles();
+            
+            document.getElementById('totalRecords').textContent = history.length + vehicles.length;
+            document.getElementById('currentlyParked').textContent = vehicles.length;
+            document.getElementById('completedRecords').textContent = history.length;
+        }
+
+        // ==================== SEARCH & FILTER ====================
+
+        /**
+         * Filter history based on search input and status filter
+         */
+        function filterHistory() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+            const statusFilter = document.getElementById('statusFilter').value;
+            
+            let records = getAllRecords();
+            
+            // Apply search filter
+            if (searchTerm) {
+                records = records.filter(record => 
+                    record.vehicleNumber.toLowerCase().includes(searchTerm) ||
+                    record.ownerName.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            // Apply status filter
+            if (statusFilter !== 'all') {
+                records = records.filter(record => record.status === statusFilter);
+            }
+            
+            renderHistoryTable(records);
+        }
+
+        /**
+         * Clear all filters and show all records
+         */
+        function clearFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('statusFilter').value = 'all';
+            loadHistoryData();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>User Dashboard - Smart Parking Management System</title>
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Header Navigation -->
+    <header class="header">
+        <div class="header-container">
+            <div class="logo">
+                <span class="logo-icon">🅿️</span>
+                <span>Smart Parking</span>
+            </div>
+            <nav class="nav-links">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="user.html" class="nav-link active">User Portal</a>
+                <a href="admin.html" class="nav-link">Admin Portal</a>
+                <a href="history.html" class="nav-link">History</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-container">
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+            <h1 class="dashboard-title">User Dashboard</h1>
+            <p>Welcome! Park your vehicle or exit from an existing spot.</p>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon total">🅿️</div>
+                <div class="stat-info">
+                    <h3>Total Slots</h3>
+                    <span class="stat-value" id="totalSlots">0</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon available">✅</div>
+                <div class="stat-info">
+                    <h3>Available</h3>
+                    <span class="stat-value" id="availableSlots">0</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon occupied">🚗</div>
+                <div class="stat-info">
+                    <h3>Occupied</h3>
+                    <span class="stat-value" id="occupiedSlots">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+            <!-- Left Column: Parking Grid -->
+            <div>
+                <!-- Parking Slots Section -->
+                <section class="parking-section">
+                    <h2>🅿️ Parking Slots</h2>
+                    <p style="margin-bottom: 1rem; color: var(--text-secondary); font-size: 0.9rem;">
+                        <span style="color: var(--success-color);">●</span> Green = Available | 
+                        <span style="color: var(--danger-color);">●</span> Red = Occupied
+                    </p>
+                    <div class="parking-grid" id="parkingGrid">
+                        <!-- Slots will be rendered by JavaScript -->
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Column: Forms and Actions -->
+            <div>
+                <!-- Vehicle Entry Form -->
+                <section class="form-section" id="entryFormSection">
+                    <h2>🚗 Park a Vehicle</h2>
+                    <form id="vehicleEntryForm">
+                        <div class="form-group">
+                            <label for="vehicleNumber">Vehicle Number *</label>
+                            <input type="text" id="vehicleNumber" placeholder="e.g., ABC-1234" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="ownerName">Owner Name *</label>
+                            <input type="text" id="ownerName" placeholder="e.g., John Smith" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="slotSelect">Select Parking Slot *</label>
+                            <select id="slotSelect" required>
+                                <option value="">-- Select Available Slot --</option>
+                                <!-- Options will be populated by JavaScript -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="entryTime">Entry Time</label>
+                            <input type="text" id="entryTime" readonly>
+                        </div>
+                        <button type="submit" class="btn btn-success btn-block">
+                            🚙 Park Vehicle
+                        </button>
+                    </form>
+                </section>
+
+                <!-- Currently Parked Vehicles -->
+                <section class="vehicles-section" style="margin-top: 2rem;">
+                    <h2>🚘 Your Parked Vehicles</h2>
+                    <div id="parkedVehiclesList">
+                        <!-- Vehicles will be rendered by JavaScript -->
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- Exit Vehicle Modal -->
+    <div class="modal-overlay" id="exitModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Exit Vehicle</h3>
+                <button class="modal-close" onclick="closeExitModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to exit this vehicle from the parking?</p>
+                <div id="exitVehicleDetails" style="margin-top: 1rem; padding: 1rem; background: #f8fafc; border-radius: 8px;">
+                    <!-- Vehicle details will be shown here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeExitModal()">Cancel</button>
+                <button class="btn btn-danger" id="confirmExitBtn">Exit Vehicle</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success/Error Alert -->
+    <div id="alertContainer" style="position: fixed; top: 100px; right: 20px; z-index: 1001; max-width: 350px;"></div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>Smart Parking Management System &copy; 2024. All Rights Reserved.</p>
+    </footer>
+
+    <!-- JavaScript Files -->
+    <script src="js/storage.js"></script>
+    <script src="js/user.js"></script>
+</body>
+</html>
